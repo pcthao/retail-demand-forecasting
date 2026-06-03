@@ -6,7 +6,7 @@ Forecasting daily food sales at a Texas retail store using Google Cloud Platform
 
 ### Business Problem 
 Retail inventory managers face a recurring tradeoff: carry too little stock and you lose sales; carry too much and you tie up capital. The question this project answers is:
-> #### When are we most at risk of running out of stock, and how much extra inventory should we carry to prevent lost sales?
+> ### When are we most at risk of running out of stock, and how much extra inventory should we carry to prevent lost sales?
 
 ### Key Findings
 - **Friday is the highest-risk day**: 10.84% MAPE — the hardest day to forecast and the most likely to result in understocking
