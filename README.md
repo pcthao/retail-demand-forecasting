@@ -2,8 +2,7 @@
 
 Forecasting daily food sales at a Texas retail store using Google Cloud Platform and BigQuery ML — identifying high-risk stockout windows and translating model outputs into concrete inventory recommendations.
 
-[View Interactive Tableau Dashboard](https://your-tableau-url-here)
-
+[View Interactive Tableau Dashboard]([https://public.tableau.com/shared/NNDZ2P43W?:display_count=n&:origin=viz_share_link])
 ### Business Problem 
 Retail inventory managers face a recurring tradeoff: carry too little stock and you lose sales; carry too much and you tie up capital. The question this project answers is:
 > ### When are we most at risk of running out of stock, and how much extra inventory should we carry to prevent lost sales?
