@@ -1,36 +1,47 @@
-# Retail Demand Forecasting at Scale 
+# Retail Demand Forecasting at Scale
 
-Forecasting daily food sales at a Texas retail store using Google Cloud Platform and BigQuery ML — identifying high-risk stockout windows and translating model outputs into concrete inventory recommendations.
+Forecasting daily food sales across three Texas retail stores using Google Cloud Platform and BigQuery ML — identifying store-specific stockout windows and translating model outputs into concrete inventory recommendations.
 
-[View Interactive Tableau Dashboard]([https://public.tableau.com/shared/NNDZ2P43W?:display_count=n&:origin=viz_share_link])
-### Business Problem 
+[View Interactive Tableau Dashboard](https://public.tableau.com/shared/NNDZ2P43W?:display_count=n&:origin=viz_share_link)
+
+### Business Problem
+
 Retail inventory managers face a recurring tradeoff: carry too little stock and you lose sales; carry too much and you tie up capital. The question this project answers is:
+
 > ### When are we most at risk of running out of stock, and how much extra inventory should we carry to prevent lost sales?
 
 ### Key Findings
-- **Friday is the highest-risk day**: 10.84% MAPE — the hardest day to forecast and the most likely to result in understocking
-- **Top stockout windows: Easter weekend**, pre-Memorial Day Fridays, and end-of-month SNAP benefit days
-- **Recommendation** : Increase food inventory 25–30% during high-risk periods to minimize lost sales
-- **XGBoost outperformed ARIMA**: 8.45% MAPE vs. 9.56% after tuning -- a 60% improvement over the baseline
+
+- **Stockout risk is store-specific**: Friday is the highest-risk day for TX_1 (9.73% MAPE), while Wednesday carries the highest risk for TX_2 (10.35%) and TX_3 (9.72%) — a blanket policy would miss the real risk windows
+- **Models systematically underpredict demand**: actual sales consistently exceed forecasts, meaning point forecasts alone would understock shelves
+- **SNAP benefit days forecast well**: contrary to expectation, error is comparable or lower on SNAP days, suggesting the model anticipates those demand spikes
+- **Recommendation**: increase inventory 20–30% during each store's high-risk window to minimize lost sales
 
 ### Technical Approach
+
 The pipeline runs entirely on GCP, processing 59M+ rows of M5 food sales data from Kaggle across three stages:
 
 1. **Ingestion**: Loaded raw CSV files from Google Cloud Storage into BigQuery
-2. **Transformation**: Unpivoted wide-format sales data (1,941 day columns) to long format using SQL ``UNPIVOT``, then joined across calendar and pricing tables
-3. **Feature Engineering**: Built lag features (1-day, 7-day, 30-day), rolling averages, SNAP benefit flags, event indicators, and seasonal features using BigQuery window functions
-4. **Modeling**: Trained and compared BQML ARIMA_PLUS and XGBoost models; evaluated on held-out test set
+2. **Transformation**: Unpivoted wide-format sales data (1,941 day columns) to long format using SQL `UNPIVOT`, then joined across calendar and pricing tables
+3. **Feature Engineering**: Built lag features (1-day, 7-day, 30-day), rolling averages, SNAP benefit flags, event indicators, and seasonal features using BigQuery window functions — partitioned by store
+4. **Modeling**: Trained and compared BQML ARIMA_PLUS and XGBoost models across all three stores; evaluated on a held-out test set (Feb–May 2016)
+
+### Key Insight
+
+The baseline ARIMA model produced 24% MAPE due to a structural flaw — splitting the time series by weekday rather than modeling each store as a continuous daily series. Correcting this alone reduced error to ~10% before any tuning. XGBoost further improved accuracy by incorporating lag features and rolling averages.
 
 ### Results
+
 | Model | MAPE | Notes |
 |---|---|---|
-| ARIMA_PLUS v1 | 24.09% | Baseline |
-| ARIMA_PLUS v2 | 9.56% | Tuned; 60% improvement |
-| BQML XGBoost | **8.45%** | Best overall; lag features key driver |
+| ARIMA_PLUS (baseline) | 24.09% | Weekday used as time-series ID — structural flaw |
+| ARIMA_PLUS (multi-store) | 9.8–10.6% | Corrected structure; per-store modeling |
+| BQML XGBoost | **7.5–8.3%** | Best overall; lag features key driver |
 
 ### Repository Structure
+
 ```
-├── retail_demand_final.ipynb   # Full pipeline: ingestion --> modeling --> insights
-├── tx1_foods_bqml_results.csv  # Model outputs exported for Tableau
+├── retail_demand_final.ipynb        # Full pipeline: ingestion --> modeling --> insights
+├── tx_foods_tableau_export.csv      # Model outputs exported for Tableau
 └── README.md
 ```
