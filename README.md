@@ -1,6 +1,6 @@
-# Retail Demand Forecasting at Scale
+# Predicting Retail Stockout Risk with Scalable Demand Forecasting
 
-Forecasting daily food sales across three Texas retail stores using Google Cloud Platform and BigQuery ML — identifying store-specific stockout windows and translating model outputs into concrete inventory recommendations.
+Forecasting daily food sales across three Texas retail stores using Google Cloud Platform and BigQuery ML — identifying store-specific stockout risk windows and translating model outputs into concrete inventory recommendations.
 
 [View Interactive Tableau Dashboard](https://public.tableau.com/shared/NNDZ2P43W?:display_count=n&:origin=viz_share_link)
 
@@ -13,10 +13,10 @@ Retail inventory managers face a recurring tradeoff: carry too little stock and 
 ### Key Findings
 
 - **Stockout risk is store-specific**: Friday is the highest-risk day for TX_1 (9.73% MAPE), while Wednesday carries the highest risk for TX_2 (10.35%) and TX_3 (9.72%) — a blanket policy would miss the real risk windows
-- **Models systematically underpredict demand**: actual sales consistently exceed forecasts, meaning point forecasts alone would understock shelves
+- **Forecast bias creates inventory risk**: periods where actual demand exceeded predictions revealed scenarios where relying on point forecasts alone could understock shelves
 - **SNAP benefit days forecast well**: contrary to expectation, error is comparable or lower on SNAP days, suggesting the model anticipates those demand spikes
-- **Recommendation**: increase inventory 20–30% during each store's high-risk window to minimize lost sales
-
+- **Recommendation**: increase inventory buffers by 20–30% during high-risk windows as a targeted starting point for reducing potential lost sales
+  
 ### Technical Approach
 
 The pipeline runs entirely on GCP, processing 59M+ rows of M5 food sales data from Kaggle across three stages:
@@ -41,7 +41,7 @@ The baseline ARIMA model produced 24% MAPE due to a structural flaw — splittin
 ### Repository Structure
 
 ```
-├── retail_demand_final.ipynb        # Full pipeline: ingestion --> modeling --> insights
-├── tx_foods_tableau_export.csv      # Model outputs exported for Tableau
+├── retail_stockout_risk.ipynb        # Full pipeline: ingestion --> modeling --> insights
+├── tx_foods_tableau_export.csv       # Model outputs exported for Tableau
 └── README.md
 ```
